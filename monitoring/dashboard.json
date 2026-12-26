@@ -1,0 +1,20 @@
+{
+"title": "Mini-projet ML - API sentiment",
+"uid": "api-sentiment",
+"schemaVersion": 39,
+"time": {"from": "now-30m", "to": "now"},
+"refresh": "30s",
+"templating": {"list": [{"name": "ds", "type": "datasource", "query": "prometheus", "regex": "/.*-prom$/"}]},
+"panels": [
+{"id":1,"type":"timeseries","title":"Technique - Latence p95","datasource":{"type":"prometheus","uid":"${ds}"},"gridPos":{"x":0,"y":0,"w":8,"h":8},"fieldConfig":{"defaults":{"unit":"s"}},"targets":[{"refId":"A","expr":"histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"api\",route=\"/predict\"}[5m])))"}]},
+{"id":2,"type":"timeseries","title":"Technique - Taux d'erreur","datasource":{"type":"prometheus","uid":"${ds}"},"gridPos":{"x":8,"y":0,"w":8,"h":8},"fieldConfig":{"defaults":{"unit":"percent"}},"targets":[{"refId":"A","expr":"100 * (sum(rate(http_requests_total{job=\"api\",route=\"/predict\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_requests_total{job=\"api\",route=\"/predict\"}[5m]))"}]},
+{"id":3,"type":"stat","title":"Technique - Disponibilite","datasource":{"type":"prometheus","uid":"${ds}"},"gridPos":{"x":16,"y":0,"w":8,"h":8},"fieldConfig":{"defaults":{"unit":"percent"}},"targets":[{"refId":"A","expr":"100 * avg(up{job=\"api\"})"}]},
+{"id":4,"type":"timeseries","title":"Technique - CPU des pods","datasource":{"type":"prometheus","uid":"${ds}"},"gridPos":{"x":0,"y":8,"w":12,"h":8},"targets":[{"refId":"A","legendFormat":"{{pod}}","expr":"sum by (pod) (rate(container_cpu_usage_seconds_total{job=\"cadvisor\",pod!=\"\",id=~\".*slice\"}[5m]))"}]},
+{"id":5,"type":"timeseries","title":"Technique - Memoire des pods","datasource":{"type":"prometheus","uid":"${ds}"},"gridPos":{"x":12,"y":8,"w":12,"h":8},"fieldConfig":{"defaults":{"unit":"bytes"}},"targets":[{"refId":"A","legendFormat":"{{pod}}","expr":"sum by (pod) (container_memory_working_set_bytes{job=\"cadvisor\",pod!=\"\",id=~\".*slice\"})"}]},
+{"id":6,"type":"stat","title":"ML - Confiance moyenne","datasource":{"type":"prometheus","uid":"${ds}"},"gridPos":{"x":0,"y":16,"w":6,"h":8},"fieldConfig":{"defaults":{"unit":"percentunit"}},"targets":[{"refId":"A","expr":"sum(increase(prediction_confidence_sum{job=\"api\"}[$__range])) / sum(increase(prediction_confidence_count{job=\"api\"}[$__range]))"}]},
+{"id":7,"type":"piechart","title":"ML - Repartition par version","datasource":{"type":"prometheus","uid":"${ds}"},"gridPos":{"x":6,"y":16,"w":6,"h":8},"targets":[{"refId":"A","instant":true,"legendFormat":"{{model_version}}","expr":"sum by (model_version) (increase(predictions_total{job=\"api\"}[$__range]))"}]},
+{"id":8,"type":"stat","title":"Metier - Nombre de predictions","datasource":{"type":"prometheus","uid":"${ds}"},"gridPos":{"x":12,"y":16,"w":6,"h":8},"fieldConfig":{"defaults":{"decimals":0}},"targets":[{"refId":"A","expr":"sum(increase(predictions_total{job=\"api\"}[$__range]))"}]},
+{"id":9,"type":"stat","title":"Metier - Part d'avis positifs","datasource":{"type":"prometheus","uid":"${ds}"},"gridPos":{"x":18,"y":16,"w":6,"h":8},"fieldConfig":{"defaults":{"unit":"percent"}},"targets":[{"refId":"A","expr":"100 * sum(increase(predictions_total{job=\"api\",label=\"positif\"}[$__range])) / sum(increase(predictions_total{job=\"api\"}[$__range]))"}]}
+]
+}
+
