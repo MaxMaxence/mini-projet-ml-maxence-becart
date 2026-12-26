@@ -230,3 +230,5 @@ Relisez le message d'erreur en entier, cherchez-le, demandez à une IA… puis d
 ---
 
 *Les modèles ont été entraînés sur le jeu de données [Allociné](https://huggingface.co/datasets/tblard/allocine) (avis de films en français). Le script d'entraînement est dans `training/`.*
+
+Projet de Maxence BECART.
